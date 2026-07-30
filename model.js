@@ -1,5 +1,13 @@
 import { EventEmitter } from 'node:events';
 
+const TEMP_DANGER_THRESHOLD = 100;
+
+const DEFAULT_AIR_QUALITY_DANGER_THRESHOLD = 200;
+const parsedAirThreshold = Number.parseFloat(process.env.AIR_QUALITY_DANGER_THRESHOLD ?? '');
+const AIR_QUALITY_DANGER_THRESHOLD = Number.isFinite(parsedAirThreshold)
+    ? parsedAirThreshold
+    : DEFAULT_AIR_QUALITY_DANGER_THRESHOLD;
+
 export const EVACStates = Object.freeze({
     NORMAL: "normal",
     EVAC: "evac"
@@ -41,16 +49,24 @@ export class Device extends EventEmitter {
         this.emit('ledStateChanged', this.ledState);
     }
 
-    deferedEval() {
+    deferedEval(sensorsChanged = false) {
         if (this.forcedOccupancy != null) {
             this.occupied = this.forcedOccupancy;
         }
+        const prevDanger = this.danger;
+        const prevOccupied = this.occupied;
         this.evalDanger();
-        this.emit('deviceChanged', this);
+        if (sensorsChanged || this.danger !== prevDanger || this.occupied !== prevOccupied) {
+            this.emit('deviceChanged', this);
+        }
     }
 
     evalDanger() {
-        let danger = !!(this.temperature > 100 || this.smokeDetected);
+        let danger = !!(
+            this.temperature > TEMP_DANGER_THRESHOLD ||
+            this.smokeDetected ||
+            (this.airQuality !== null && this.airQuality > AIR_QUALITY_DANGER_THRESHOLD)
+        );
         if (this.forcedDanger !== null) {
             danger = this.forcedDanger;
         }

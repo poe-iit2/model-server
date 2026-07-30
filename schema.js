@@ -133,12 +133,19 @@ const schema = new GraphQLSchema({
         resolve: (_, {id, sensors}) => {
           if (0 <= id && id < model.devices.length) {
             let device = model.devices[id];
-            device.occupied = sensors.occupied;
-            device.temperature = sensors.temperature;
-            device.humidity = sensors.humidity;
-            device.airQuality = sensors.airQuality;
-            device.smokeDetected = sensors.smokeDetected;
-            device.deferedEval();
+            let changed = false;
+            const apply = (field) => {
+              if (sensors[field] !== undefined && device[field] !== sensors[field]) {
+                device[field] = sensors[field];
+                changed = true;
+              }
+            };
+            apply('occupied');
+            apply('temperature');
+            apply('humidity');
+            apply('airQuality');
+            apply('smokeDetected');
+            device.deferedEval(changed);
             return {success: true};
           }
           return {success: false};

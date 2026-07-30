@@ -69,6 +69,7 @@ function DeviceMonitor({ deviceId }) {
         
         <div className="info">
           <p>Smoke Detected: <strong>{device.smokeDetected === null ? 'Unknown' : device.smokeDetected ? 'Yes' : 'No'}</strong></p>
+          <p>CO / Gas: <strong className={device.airQuality > 200 ? 'alert-text' : ''}>{device.airQuality !== null ? `${device.airQuality.toFixed(0)} ppm` : 'N/A'}</strong></p>
           <p><img src="../UI_Icons/People_Count_Icon.png" width="20px" alt="" aria-hidden="true"/> Occupied: {device.occupied === null ? 'Unknown' : device.occupied ? 'Yes' : 'No'}</p>
           <p><img src="../UI_Icons/Temperature_Icon.png" width="10px" alt="" aria-hidden="true"/> Temperature: {device.temperature !== null ? `${device.temperature}°C` : 'N/A'}</p>
           <p><img src="../UI_Icons/Humidity_Icon.png" width="10px" alt="" aria-hidden="true"/> Humidity: {device.humidity !== null ? `${device.humidity}%` : 'N/A'}</p>
